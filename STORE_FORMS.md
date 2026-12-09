@@ -28,8 +28,8 @@ Notes:
 
 ### App Store metadata
 
-- Privacy policy URL: [PRIVACY_POLICY_URL]
-- Support URL: [SUPPORT_EMAIL] or a hosted support page
+- Privacy policy URL: https://arbouch.github.io/panfolio-privacy/
+- Support URL: https://github.com/arbouch (email: mohamedarbi458@gmail.com)
 - Content rights: The app does not bundle third-party recipes or media. Users import content they have the right to use, and the app displays that acknowledgement before saving imported content.
 - Advertising: Yes, limited ads on iPhone/iPad.
 - In-app purchases: No.

@@ -12,7 +12,7 @@ Panfolio is an offline-first recipe manager. Users can create recipes manually o
   - Flutter: `--dart-define=ADMOB_BANNER_ID=... --dart-define=ADMOB_INTERSTITIAL_ID=...`.
 - If ad IDs are omitted, ads are intentionally disabled and the app remains fully usable.
 - Debug builds use Google test ad units.
-- Ads do not appear until onboarding is complete and, in release builds, until 48 hours and at least 5 sessions have passed. A reviewer may not see an ad during a short review session. Use a debug build to see test ads, or contact [SUPPORT_EMAIL] for an ad-enabled review build.
+- Ads do not appear until onboarding is complete and, in release builds, until 48 hours and at least 5 sessions have passed. A reviewer may not see an ad during a short review session. Use a debug build to see test ads, or contact mohamedarbi458@gmail.com for an ad-enabled review build.
 - The app targets Android and iOS. Web and desktop builds do not show ads.
 
 ## Flows to test
@@ -52,4 +52,4 @@ Panfolio is an offline-first recipe manager. Users can create recipes manually o
 
 ## Contact
 
-[SUPPORT_EMAIL]
+mohamedarbi458@gmail.com
