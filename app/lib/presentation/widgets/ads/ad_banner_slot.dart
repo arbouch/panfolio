@@ -86,8 +86,15 @@ class _AdBannerSlotState extends ConsumerState<AdBannerSlot> {
   @override
   Widget build(BuildContext context) {
     ref.listen<bool>(adsReadyProvider, (previous, next) {
-      if (next && !(previous ?? false)) {
+      final wasReady = previous ?? false;
+      if (next && !wasReady) {
         WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+      } else if (!next && wasReady) {
+        _ad?.dispose();
+        _ad = null;
+        _loaded = false;
+        _loading = false;
+        _failed = false;
       }
     });
     final ready = ref.watch(adsReadyProvider);

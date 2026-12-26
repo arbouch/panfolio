@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/ads/ad_service.dart';
 import '../../../domain/entities/app_settings.dart';
 import '../../../l10n/app_strings.dart';
+import '../../providers/ad_providers.dart';
 import '../../providers/app_providers.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/app_tokens.dart';
@@ -172,7 +173,7 @@ class SettingsScreen extends ConsumerWidget {
                     subtitle: context.tr(
                       'Manage ad personalization and tracking permissions',
                     ),
-                    onTap: () => _openPrivacyChoices(context),
+                    onTap: () => _openPrivacyChoices(context, ref),
                   ),
                   _SettingsRow(
                     icon: Icons.policy_outlined,
@@ -307,9 +308,11 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _openPrivacyChoices(BuildContext context) async {
+  Future<void> _openPrivacyChoices(BuildContext context, WidgetRef ref) async {
     if (AdService.supported && await AdService.canShowPrivacyOptions()) {
       await AdService.showPrivacyOptions();
+      if (!context.mounted) return;
+      ref.read(adsReadyProvider.notifier).state = AdService.adsReady;
       return;
     }
     if (defaultTargetPlatform == TargetPlatform.iOS) {
