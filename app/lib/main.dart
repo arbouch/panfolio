@@ -79,7 +79,8 @@ class _PanfolioAppState extends ConsumerState<PanfolioApp> {
     );
     if (!settings.onboardingDone || !AdService.supported) return;
     _adsSetupStarted = true;
-    if (!settings.adsPrePromptShown) {
+    if (defaultTargetPlatform == TargetPlatform.iOS &&
+        !settings.adsPrePromptShown) {
       bool allowTracking = false;
       try {
         allowTracking = await _showAdPrePrompt();
