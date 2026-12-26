@@ -333,7 +333,7 @@ class SettingsScreen extends ConsumerWidget {
   Future<void> _openPrivacyPolicy(BuildContext context) async {
     const url = String.fromEnvironment(
       'PRIVACY_POLICY_URL',
-      defaultValue: '[PRIVACY_POLICY_URL]',
+      defaultValue: 'https://arbouch.github.io/panfolio-privacy/',
     );
     final uri = Uri.tryParse(url);
     if (uri == null || url.contains('[')) {
