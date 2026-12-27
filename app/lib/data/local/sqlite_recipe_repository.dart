@@ -366,19 +366,19 @@ class SqliteRecipeRepository implements RecipeRepository {
     if (count() > 0) return;
     final raw = prefs.getString(legacyStorageKey);
     if (raw == null || raw.isEmpty) return;
-    try {
-      final decoded = jsonDecode(raw);
-      if (decoded is! List) return;
-      final recipes = decoded
-          .whereType<Map>()
-          .map((entry) => Recipe.fromJson(Map<String, dynamic>.from(entry)))
-          .toList();
-      if (recipes.isEmpty) return;
-      await replaceAll(recipes);
-      await prefs.remove(legacyStorageKey);
-    } catch (_) {
-      return;
+    final decoded = jsonDecode(raw);
+    if (decoded is! List) {
+      throw const FormatException('Legacy recipe data is not a list.');
     }
+    final recipes = decoded.map((entry) {
+      if (entry is! Map) {
+        throw const FormatException('Legacy recipe entry is not an object.');
+      }
+      return Recipe.fromJson(Map<String, dynamic>.from(entry));
+    }).toList();
+    if (recipes.isEmpty) return;
+    await replaceAll(recipes);
+    await prefs.remove(legacyStorageKey);
   }
 
   void close() {

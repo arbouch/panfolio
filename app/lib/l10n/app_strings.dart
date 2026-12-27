@@ -997,6 +997,9 @@ class AppStrings {
     'The backup file could not be saved.':
         'Le fichier de sauvegarde n’a pas pu être enregistré.',
     'Backup file is damaged.': 'Le fichier de sauvegarde est endommagé.',
+    'Recipes unavailable': 'Recettes indisponibles',
+    'Panfolio could not open the local recipe database. Nothing was deleted or overwritten. Try again.':
+        'Panfolio n’a pas pu ouvrir la base de données locale des recettes. Rien n’a été supprimé ni écrasé. Réessayez.',
   };
 
   static const Map<String, String> _ar = {
@@ -1847,6 +1850,9 @@ class AppStrings {
         'لا توجد مساحة تخزين كافية لحفظ النسخة الاحتياطية. حرّر بعض المساحة وحاول مرة أخرى.',
     'The backup file could not be saved.': 'تعذّر حفظ ملف النسخة الاحتياطية.',
     'Backup file is damaged.': 'ملف النسخة الاحتياطية تالف.',
+    'Recipes unavailable': 'الوصفات غير متاحة',
+    'Panfolio could not open the local recipe database. Nothing was deleted or overwritten. Try again.':
+        'تعذّر على Panfolio فتح قاعدة بيانات الوصفات المحلية. لم يُحذف أو يُستبدل أي شيء. حاول مرة أخرى.',
   };
 }
 

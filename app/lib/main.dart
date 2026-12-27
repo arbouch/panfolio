@@ -10,6 +10,7 @@ import 'core/ads/ad_service.dart';
 import 'data/local/recipe_store.dart';
 import 'data/services/shared_link_intent.dart';
 import 'domain/entities/app_settings.dart';
+import 'domain/repositories/recipe_repository.dart';
 import 'l10n/app_localizations.dart';
 import 'l10n/app_strings.dart';
 import 'presentation/providers/ad_providers.dart';
@@ -18,19 +19,132 @@ import 'presentation/providers/shared_link_provider.dart';
 import 'presentation/routes/app_router.dart';
 import 'presentation/theme/app_theme.dart';
 
+typedef RecipeRepositoryOpener =
+    Future<RecipeRepository> Function(SharedPreferences prefs);
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
-  final recipes = await createRecipeRepository(prefs);
-  runApp(
-    ProviderScope(
-      overrides: [
-        sharedPreferencesProvider.overrideWithValue(prefs),
-        recipeRepositoryProvider.overrideWithValue(recipes),
-      ],
-      child: const PanfolioApp(),
-    ),
-  );
+  runApp(RecipeStoreBootstrap(prefs: prefs));
+}
+
+class RecipeStoreBootstrap extends StatefulWidget {
+  const RecipeStoreBootstrap({
+    super.key,
+    required this.prefs,
+    this.openRepository,
+  });
+
+  final SharedPreferences prefs;
+  final RecipeRepositoryOpener? openRepository;
+
+  @override
+  State<RecipeStoreBootstrap> createState() => _RecipeStoreBootstrapState();
+}
+
+class _RecipeStoreBootstrapState extends State<RecipeStoreBootstrap> {
+  RecipeRepository? _repository;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_openRepository());
+  }
+
+  Future<void> _openRepository() async {
+    if (!_loading) {
+      setState(() => _loading = true);
+    }
+    try {
+      final opener = widget.openRepository ?? createRecipeRepository;
+      final repository = await opener(widget.prefs);
+      if (!mounted) return;
+      setState(() {
+        _repository = repository;
+        _loading = false;
+      });
+    } catch (error) {
+      debugPrint('Recipe store failed to open: $error');
+      if (!mounted) return;
+      setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final repository = _repository;
+    if (repository != null) {
+      return ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(widget.prefs),
+          recipeRepositoryProvider.overrideWithValue(repository),
+        ],
+        child: const PanfolioApp(),
+      );
+    }
+    return MaterialApp(
+      title: 'Panfolio',
+      debugShowCheckedModeBanner: false,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      home: Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: _loading
+                  ? const CircularProgressIndicator()
+                  : _RecipeStoreError(onRetry: _openRepository),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RecipeStoreError extends StatelessWidget {
+  const _RecipeStoreError({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.storage_rounded, size: 52, color: theme.colorScheme.error),
+          const SizedBox(height: 20),
+          Text(
+            context.tr('Recipes unavailable'),
+            style: theme.textTheme.headlineSmall,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            context.tr(
+              'Panfolio could not open the local recipe database. Nothing was '
+              'deleted or overwritten. Try again.',
+            ),
+            style: theme.textTheme.bodyMedium,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 24),
+          FilledButton.icon(
+            onPressed: onRetry,
+            icon: const Icon(Icons.refresh_rounded),
+            label: Text(context.tr('Retry')),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class PanfolioApp extends ConsumerStatefulWidget {

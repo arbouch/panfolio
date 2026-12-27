@@ -70,6 +70,14 @@ void main() {
         ),
         'Le fichier de sauvegarde a été créé, mais la feuille de partage n’a pas pu être ouverte.',
       );
+      expect(
+        AppStrings.tr(const Locale('fr'), 'Recipes unavailable'),
+        'Recettes indisponibles',
+      );
+      expect(
+        AppStrings.tr(const Locale('ar'), 'Recipes unavailable'),
+        'الوصفات غير متاحة',
+      );
     });
 
     test('uses French and Arabic plural counts', () {
