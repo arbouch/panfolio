@@ -299,6 +299,13 @@ class AppStrings {
     'Delete everything': 'Tout supprimer',
     'All data cleared.': 'Toutes les données ont été effacées.',
     'Backup saved: {name}': 'Sauvegarde enregistrée : {name}',
+    'Backup shared: {name}': 'Sauvegarde partagée : {name}',
+    'Backup downloaded: {name}': 'Sauvegarde téléchargée : {name}',
+    'Backup exported: {name}': 'Sauvegarde exportée : {name}',
+    'Backup share cancelled. The file was not saved outside the app.':
+        'Partage de la sauvegarde annulé. Le fichier n’a pas été enregistré en dehors de l’application.',
+    'The backup file was created, but the share sheet could not be opened.':
+        'Le fichier de sauvegarde a été créé, mais la feuille de partage n’a pas pu être ouverte.',
     'Could not export: {error}': 'Impossible d’exporter : {error}',
     'Backup JSON copied to clipboard.':
         'JSON de sauvegarde copié dans le presse-papiers.',
@@ -1124,6 +1131,13 @@ class AppStrings {
     'Delete everything': 'حذف كل شيء',
     'All data cleared.': 'تم مسح جميع البيانات.',
     'Backup saved: {name}': 'تم حفظ النسخة الاحتياطية: {name}',
+    'Backup shared: {name}': 'تمت مشاركة النسخة الاحتياطية: {name}',
+    'Backup downloaded: {name}': 'تم تنزيل النسخة الاحتياطية: {name}',
+    'Backup exported: {name}': 'تم تصدير النسخة الاحتياطية: {name}',
+    'Backup share cancelled. The file was not saved outside the app.':
+        'تم إلغاء مشاركة النسخة الاحتياطية. لم يُحفظ الملف خارج التطبيق.',
+    'The backup file was created, but the share sheet could not be opened.':
+        'تم إنشاء ملف النسخة الاحتياطية، ولكن تعذّر فتح قائمة المشاركة.',
     'Could not export: {error}': 'تعذر التصدير: {error}',
     'Backup JSON copied to clipboard.':
         'تم نسخ JSON النسخة الاحتياطية إلى الحافظة.',

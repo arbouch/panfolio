@@ -47,6 +47,31 @@ void main() {
       );
     });
 
+    test('translates backup sharing messages in French and Arabic', () {
+      expect(
+        AppStrings.tr(
+          const Locale('fr'),
+          'Backup shared: {name}',
+          args: {'name': 'backup.jsonl'},
+        ),
+        'Sauvegarde partagée : backup.jsonl',
+      );
+      expect(
+        AppStrings.tr(
+          const Locale('ar'),
+          'Backup share cancelled. The file was not saved outside the app.',
+        ),
+        'تم إلغاء مشاركة النسخة الاحتياطية. لم يُحفظ الملف خارج التطبيق.',
+      );
+      expect(
+        AppStrings.tr(
+          const Locale('fr'),
+          'The backup file was created, but the share sheet could not be opened.',
+        ),
+        'Le fichier de sauvegarde a été créé, mais la feuille de partage n’a pas pu être ouverte.',
+      );
+    });
+
     test('uses French and Arabic plural counts', () {
       expect(AppStrings.count(const Locale('fr'), 'recipe', 0), '0 recette');
       expect(AppStrings.count(const Locale('fr'), 'recipe', 2), '2 recettes');

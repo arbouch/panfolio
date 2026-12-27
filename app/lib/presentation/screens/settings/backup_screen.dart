@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../core/platform/file_saver.dart';
 import '../../../data/services/backup_service.dart';
@@ -16,8 +17,15 @@ import '../../widgets/ui/app_buttons.dart';
 import '../../widgets/ui/app_feedback.dart';
 import '../../widgets/ui/app_layout.dart';
 
+typedef BackupFileSaver =
+    Future<String?> Function(String fileName, Stream<String> content);
+typedef BackupFileSharer = Future<ShareResult> Function(ShareParams params);
+
 class BackupScreen extends ConsumerStatefulWidget {
-  const BackupScreen({super.key});
+  const BackupScreen({super.key, this.saveFile, this.shareFile});
+
+  final BackupFileSaver? saveFile;
+  final BackupFileSharer? shareFile;
 
   @override
   ConsumerState<BackupScreen> createState() => _BackupScreenState();
@@ -43,17 +51,64 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     try {
       final stamp = DateFormat('yyyyMMdd_HHmm').format(DateTime.now());
       final name = 'panfolio_backup_$stamp.jsonl';
-      final path = await saveTextFileFromStream(
-        name,
-        _service.encodeLines(_payload()),
-      );
+      final save = widget.saveFile ?? saveTextFileFromStream;
+      final path = await save(name, _service.encodeLines(_payload()));
       if (!mounted) return;
-      setState(() => _lastExport = path ?? name);
-      showAppSnackBar(
-        context,
-        context.tr('Backup saved: {name}', args: {'name': path ?? name}),
-        icon: Icons.check_circle_outline_rounded,
-      );
+      if (path == null) {
+        throw const FileSaveException('The backup file could not be saved.');
+      }
+      if (kIsWeb) {
+        setState(() => _lastExport = name);
+        showAppSnackBar(
+          context,
+          context.tr('Backup downloaded: {name}', args: {'name': name}),
+          icon: Icons.check_circle_outline_rounded,
+        );
+        return;
+      }
+      final share = widget.shareFile ?? SharePlus.instance.share;
+      final ShareResult result;
+      try {
+        result = await share(
+          ShareParams(
+            files: [XFile(path, mimeType: 'application/json')],
+            fileNameOverrides: [name],
+            sharePositionOrigin: _shareOrigin(context),
+          ),
+        );
+      } catch (_) {
+        throw const FileSaveException(
+          'The backup file was created, but the share sheet could not be opened.',
+        );
+      }
+      if (!mounted) return;
+      switch (result.status) {
+        case ShareResultStatus.success:
+          setState(() => _lastExport = name);
+          showAppSnackBar(
+            context,
+            context.tr('Backup shared: {name}', args: {'name': name}),
+            icon: Icons.check_circle_outline_rounded,
+          );
+          break;
+        case ShareResultStatus.dismissed:
+          showAppSnackBar(
+            context,
+            context.tr(
+              'Backup share cancelled. The file was not saved outside the app.',
+            ),
+            icon: Icons.info_outline_rounded,
+          );
+          break;
+        case ShareResultStatus.unavailable:
+          setState(() => _lastExport = name);
+          showAppSnackBar(
+            context,
+            context.tr('Backup exported: {name}', args: {'name': name}),
+            icon: Icons.check_circle_outline_rounded,
+          );
+          break;
+      }
     } catch (error) {
       if (!mounted) return;
       showAppSnackBar(
@@ -67,6 +122,12 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Rect? _shareOrigin(BuildContext context) {
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return null;
+    return box.localToGlobal(Offset.zero) & box.size;
   }
 
   String _errorMessage(BuildContext context, Object error) {

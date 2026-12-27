@@ -17,8 +17,8 @@ Future<String?> saveTextFileFromStream(
   void Function(int bytesWritten)? onProgress,
 }) async {
   try {
-    final documents = await getApplicationDocumentsDirectory();
-    final folder = Directory(p.join(documents.path, AppConstants.appName));
+    final cache = await getTemporaryDirectory();
+    final folder = Directory(p.join(cache.path, AppConstants.appName));
     if (!await folder.exists()) {
       await folder.create(recursive: true);
     }
