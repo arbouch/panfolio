@@ -76,11 +76,9 @@ void main() {
   testWidgets('does not report success when the share sheet is dismissed', (
     tester,
   ) async {
-    String? savedName;
     await pumpBackupScreen(
       tester,
       saveFile: (name, content) async {
-        savedName = name;
         await content.drain<void>();
         return '/tmp/$name';
       },
